@@ -119,9 +119,10 @@ function detectJsonFormat(filePath) {
     return SourceFormat.CASS_JSON;
   }
 
-  // CASS search results
+  // CASS search results — not directly parseable, return UNKNOWN
+  // (parseCassJsonFile throws a helpful error if user tries anyway)
   if (data.hits && Array.isArray(data.hits)) {
-    return SourceFormat.CASS_JSON;
+    return SourceFormat.UNKNOWN;
   }
 
   // Agentlytics chat: has source + messages with seq/role
@@ -194,8 +195,10 @@ export function ingestSync(filePath, options = {}) {
   const format = options.format || detectFormat(filePath);
 
   switch (format) {
-    case SourceFormat.CLAUDE_CODE_JSONL:
-      return { ...parseSession(filePath), metadata: { ...parseSession(filePath).metadata, source: 'claude_code' } };
+    case SourceFormat.CLAUDE_CODE_JSONL: {
+      const result = parseSession(filePath);
+      return { ...result, metadata: { ...result.metadata, source: 'claude_code' } };
+    }
 
     case SourceFormat.CASS_JSON:
       return parseCassJsonFile(filePath);

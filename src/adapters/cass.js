@@ -140,13 +140,15 @@ export function parseCassConversation(conversation) {
       }
     }
 
+    const truncated = text.length > 50000;
     events.push({
       index: events.length,
       uuid: `cass_${agentSlug}_${msg.id || msg.idx || events.length}`,
       timestamp,
       role,
       contentType,
-      text: text.slice(0, 50000), // generous limit, our layers truncate further
+      text: truncated ? text.slice(0, 50000) : text,
+      truncated,
       toolName: toolInfo.toolName,
       toolInput: typeof toolInfo.toolInput === 'string'
         ? (() => { try { return JSON.parse(toolInfo.toolInput); } catch { return { raw: toolInfo.toolInput }; } })()

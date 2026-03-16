@@ -129,9 +129,93 @@ export function analyzeSession(filePath, options = {}) {
   };
 }
 
+/**
+ * Async version of analyzeSession — supports all formats including Agentlytics SQLite.
+ *
+ * @param {string} filePath - Path to session file (any supported format)
+ * @param {Object} [options] - Optional { format, chatId }
+ * @returns {Promise<AnalysisResult>}
+ */
+export async function analyzeSessionAsync(filePath, options = {}) {
+  const startTime = performance.now();
+
+  const { events, metadata } = await ingest(filePath, options);
+
+  if (events.length === 0) {
+    return {
+      metadata: { ...metadata, error: 'No events found' },
+      layer1: null,
+      layer2: null,
+      layer3: null,
+      layer4: null,
+      processingMs: performance.now() - startTime
+    };
+  }
+
+  const classified = classifySession(events);
+  const distribution = getDistribution(classified);
+  const phaseData = detectPhases(classified);
+  const narrative = constructNarrative(events, classified, phaseData);
+  const decisionData = detectDecisions(events);
+  const processingMs = performance.now() - startTime;
+
+  return {
+    metadata: {
+      ...metadata,
+      processingMs: Math.round(processingMs * 100) / 100
+    },
+    layer1: {
+      distribution,
+      classifiedCount: classified.length,
+      averageConfidence: classified.reduce((s, c) => s + c.classification.confidence, 0) / classified.length,
+    },
+    layer2: {
+      transitions: phaseData.transitions.length,
+      segments: phaseData.segments.length,
+      iterationCycles: phaseData.summary.iterationCycles,
+      dominantPhase: phaseData.summary.dominantPhase,
+      phaseDurations: phaseData.summary.phaseDurations,
+      segmentDetails: phaseData.segments.slice(0, 20).map(s => ({
+        phase: s.phase,
+        label: s.label,
+        eventCount: s.eventCount,
+        durationMs: s.durationMs
+      }))
+    },
+    layer3: {
+      summary: narrative.summary,
+      narrative: narrative.narrative,
+      primaryIntent: narrative.primaryIntent,
+      filesInvolved: narrative.filesInvolved.slice(0, 20),
+      toolsUsed: narrative.toolsUsed,
+      approachCount: narrative.approaches.length,
+      approaches: narrative.approaches.map(a => ({
+        name: a.name,
+        description: a.description,
+        rejected: a.rejected,
+        chosen: a.chosen,
+        rejectionReason: a.rejectionReason
+      })),
+      debuggingDimensions: narrative.debuggingDimensions
+    },
+    layer4: {
+      ...decisionData.summary,
+      decisions: decisionData.decisions.map(d => ({
+        type: d.type,
+        eventIndex: d.eventIndex,
+        timestamp: d.timestamp,
+        rationaleCategory: d.rationaleCategory,
+        confidence: Math.round(d.confidence * 100) / 100,
+        rationale: d.rationale?.slice(0, 100)
+      }))
+    }
+  };
+}
+
 // Re-export individual layers for granular access
 export { parseSession, parseSessionAsync } from './parser.js';
 export { classifySession, classifyEvent, getDistribution, ActivityType } from './layer1-classify.js';
 export { detectPhases, CognitivePhase, PHASE_LABELS } from './layer2-phases.js';
 export { constructNarrative } from './layer3-narrative.js';
 export { detectDecisions, DecisionType } from './layer4-decisions.js';
+export { ingest, ingestSync, detectFormat, SourceFormat } from './adapters/index.js';

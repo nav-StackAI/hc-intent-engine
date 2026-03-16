@@ -92,10 +92,12 @@ export function parseAgentlyticsChat(chatData, toolCalls = []) {
     const role = mapRole(msg.role);
 
     // Estimate timestamp from chat start + position ratio
+    // Per-message timestamps not available from Agentlytics — flag as estimated
     const estimatedMs = chatStart && chatData.lastUpdatedAt
       ? chatStart + ((chatData.lastUpdatedAt - chatStart) * (i / Math.max(messages.length - 1, 1)))
       : chatStart || null;
     const timestamp = msToIso(estimatedMs);
+    const timestampEstimated = !!(chatStart && chatData.lastUpdatedAt && messages.length > 1);
     const sessionDurationMs = (chatStart && estimatedMs) ? estimatedMs - chatStart : 0;
 
     // Check if this message position has associated tool calls
@@ -108,7 +110,14 @@ export function parseAgentlyticsChat(chatData, toolCalls = []) {
     if (role === 'assistant' && toolCallIdx < toolCallList.length) {
       const tc = toolCallList[toolCallIdx];
       // Heuristic: assign tool calls to assistant messages sequentially
-      if (msg.content && msg.content.includes(tc.tool_name)) {
+      // Use word-boundary match for short tool names to avoid false positives
+      const namePattern = tc.tool_name && tc.tool_name.length <= 5
+        ? new RegExp(`\\b${tc.tool_name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i')
+        : null;
+      const nameMatches = msg.content && tc.tool_name && (
+        namePattern ? namePattern.test(msg.content) : msg.content.includes(tc.tool_name)
+      );
+      if (nameMatches) {
         contentType = 'tool_use';
         toolName = tc.tool_name;
         try {
@@ -126,13 +135,17 @@ export function parseAgentlyticsChat(chatData, toolCalls = []) {
       contentType = 'tool_result';
     }
 
+    const rawText = msg.content || '';
+    const truncated = rawText.length > 50000;
     events.push({
       index: events.length,
       uuid: `agl_${chatId}_${msg.seq || msg.id || i}`,
       timestamp,
       role,
       contentType,
-      text: (msg.content || '').slice(0, 50000),
+      text: truncated ? rawText.slice(0, 50000) : rawText,
+      truncated,
+      timestampEstimated,
       toolName,
       toolInput,
       toolUseId,
@@ -200,7 +213,8 @@ export function parseAgentlyticsJsonFile(filePath) {
 
   // Single chat
   if (data.messages && !Array.isArray(data[0])) {
-    return parseAgentlyticsChat(data);
+    const toolCalls = data.toolCalls || data.tool_calls || [];
+    return parseAgentlyticsChat(data, toolCalls);
   }
 
   // Array of chats
@@ -208,7 +222,8 @@ export function parseAgentlyticsJsonFile(filePath) {
     const allEvents = [];
     const editors = new Set();
     for (const chat of data) {
-      const { events } = parseAgentlyticsChat(chat);
+      const toolCalls = chat.toolCalls || chat.tool_calls || [];
+      const { events } = parseAgentlyticsChat(chat, toolCalls);
       for (const evt of events) {
         evt.index = allEvents.length;
         allEvents.push(evt);
