@@ -1,0 +1,39 @@
+{
+  "id": "chat_001",
+  "source": "windsurf",
+  "name": "Debug API endpoint",
+  "mode": "agent",
+  "folder": "/home/user/api-project",
+  "created_at": 1700000000000,
+  "last_updated_at": 1700003600000,
+  "messages": [
+    {
+      "id": "msg_001",
+      "seq": 0,
+      "role": "user",
+      "content": "The /api/users endpoint is returning 500 errors",
+      "model": null
+    },
+    {
+      "id": "msg_002",
+      "seq": 1,
+      "role": "assistant",
+      "content": "Let me check the route handler. I'll use Read to look at the file.",
+      "model": "gpt-4"
+    },
+    {
+      "id": "msg_003",
+      "seq": 2,
+      "role": "tool",
+      "content": "const router = express.Router();\nrouter.get('/users', async (req, res) => { ... });",
+      "model": null
+    },
+    {
+      "id": "msg_004",
+      "seq": 3,
+      "role": "assistant",
+      "content": "Found it — the database connection isn't being awaited.",
+      "model": "gpt-4"
+    }
+  ]
+}

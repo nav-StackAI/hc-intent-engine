@@ -1,0 +1,39 @@
+{
+  "name": "@humancontext/intent-engine",
+  "version": "0.1.0",
+  "description": "Human-intent extraction from AI coding sessions — the brain of HumanContext.ai",
+  "type": "module",
+  "main": "src/index.js",
+  "bin": {
+    "hc-intent": "src/cli.js"
+  },
+  "scripts": {
+    "test": "node test/run.js && node test/adapters.test.js",
+    "test:core": "node test/run.js",
+    "test:adapters": "node test/adapters.test.js",
+    "analyze": "node src/cli.js"
+  },
+  "keywords": [
+    "ai-coding",
+    "developer-tools",
+    "intent-extraction",
+    "observability",
+    "claude-code",
+    "cursor",
+    "copilot",
+    "windsurf",
+    "session-analysis",
+    "cass",
+    "agentlytics"
+  ],
+  "author": "HumanContext.ai",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/humancontext/hc-intent-engine"
+  },
+  "homepage": "https://humancontext.ai",
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

@@ -1,0 +1,28 @@
+[
+  {
+    "id": "chat_001",
+    "source": "cursor",
+    "name": "Setup project",
+    "mode": "agent",
+    "folder": "/projects/app",
+    "created_at": 1700000000000,
+    "last_updated_at": 1700001000000,
+    "messages": [
+      {"id": "m1", "seq": 0, "role": "user", "content": "Initialize the project structure"},
+      {"id": "m2", "seq": 1, "role": "assistant", "content": "Creating directories now."}
+    ]
+  },
+  {
+    "id": "chat_002",
+    "source": "windsurf",
+    "name": "Fix CSS layout",
+    "mode": "agent",
+    "folder": "/projects/app",
+    "created_at": 1700010000000,
+    "last_updated_at": 1700011000000,
+    "messages": [
+      {"id": "m3", "seq": 0, "role": "user", "content": "The sidebar is overlapping the main content"},
+      {"id": "m4", "seq": 1, "role": "assistant", "content": "Adjusting the flex layout."}
+    ]
+  }
+]

@@ -1,0 +1,61 @@
+{
+  "agent_slug": "claude",
+  "workspace": "/home/user/project",
+  "title": "Fix authentication module",
+  "started_at": 1700000000000,
+  "ended_at": 1700003600000,
+  "messages": [
+    {
+      "idx": 0,
+      "role": "User",
+      "content": "Fix the authentication bug in login.js",
+      "created_at": 1700000000000,
+      "extra_json": null,
+      "snippets": []
+    },
+    {
+      "idx": 1,
+      "role": "Agent",
+      "content": "I'll read the login file first.",
+      "created_at": 1700000060000,
+      "extra_json": {
+        "tool_name": "Read",
+        "input": { "file_path": "/src/login.js" },
+        "tool_use_id": "tu_001"
+      },
+      "snippets": []
+    },
+    {
+      "idx": 2,
+      "role": "Tool",
+      "content": "const express = require('express');",
+      "created_at": 1700000061000,
+      "extra_json": null,
+      "snippets": [
+        {
+          "file_path": "/src/login.js",
+          "start_line": 1,
+          "end_line": 20,
+          "language": "javascript",
+          "snippet_text": "const express = require('express');\nconst jwt = require('jsonwebtoken');"
+        }
+      ]
+    },
+    {
+      "idx": 3,
+      "role": "Agent",
+      "content": "I see the issue. The token expiration is set incorrectly.",
+      "created_at": 1700000120000,
+      "extra_json": null,
+      "snippets": []
+    },
+    {
+      "idx": 4,
+      "role": "User",
+      "content": "Yes, that looks right. Fix it.",
+      "created_at": 1700000180000,
+      "extra_json": null,
+      "snippets": []
+    }
+  ]
+}
