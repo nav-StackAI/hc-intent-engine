@@ -1,39 +1,48 @@
 {
   "name": "@humancontext/intent-engine",
   "version": "0.1.0",
-  "description": "Human-intent extraction from AI coding sessions — the brain of HumanContext.ai",
+  "description": "Human-intent extraction from AI coding sessions. MCP server + CLI for Claude Code, Cursor, Windsurf, and more.",
   "type": "module",
   "main": "src/index.js",
   "bin": {
-    "hc-intent": "src/cli.js"
+    "hc-intent": "src/cli.js",
+    "hc-intent-mcp": "src/mcp-server.js"
   },
   "scripts": {
     "test": "node test/run.js && node test/adapters.test.js",
     "test:core": "node test/run.js",
     "test:adapters": "node test/adapters.test.js",
-    "analyze": "node src/cli.js"
+    "analyze": "node src/cli.js",
+    "mcp": "node src/mcp-server.js"
   },
   "keywords": [
     "ai-coding",
     "developer-tools",
     "intent-extraction",
     "observability",
+    "mcp",
+    "mcp-server",
+    "model-context-protocol",
     "claude-code",
     "cursor",
     "copilot",
     "windsurf",
     "session-analysis",
     "cass",
-    "agentlytics"
+    "agentlytics",
+    "context-restoration"
   ],
   "author": "HumanContext.ai",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "https://github.com/humancontext/hc-intent-engine"
+    "url": "https://github.com/nav-StackAI/hc-intent-engine"
   },
   "homepage": "https://humancontext.ai",
   "engines": {
     "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.27.1"
   }
 }
